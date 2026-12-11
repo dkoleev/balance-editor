@@ -179,6 +179,10 @@ export function googleSpreadsheetKey(projectId?: string): string {
     : "balance-editor:spreadsheet";
 }
 
+export function spreadsheetUrl(id: string): string {
+  return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/edit`;
+}
+
 export function googleSetup(projectId?: string): GoogleSetup | undefined {
   return (
     JSON.parse(localStorage.getItem(googleSetupKey(projectId)) ?? "null") ??

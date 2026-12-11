@@ -92,6 +92,7 @@
 }
 
 .balance-editor button,
+.balance-editor .balance-link-button,
 .balance-launch {
   padding: 0.2rem 0.55rem;
   border: 1px solid var(--line);
@@ -102,7 +103,12 @@
   cursor: pointer;
 }
 
-.balance-editor button:hover:not(:disabled) {
+.balance-editor .balance-link-button {
+  text-decoration: none;
+}
+
+.balance-editor button:hover:not(:disabled),
+.balance-editor .balance-link-button:hover {
   border-color: var(--muted);
 }
 

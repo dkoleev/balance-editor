@@ -1,7 +1,12 @@
 import "./editor.css";
 import { button } from "./fields.ts";
 import { BalanceSaveError, mountBalanceForm } from "./form.ts";
-import { connectGoogleSheets, googleSetup, saveGoogleSetup } from "./google.ts";
+import {
+  connectGoogleSheets,
+  googleSetup,
+  saveGoogleSetup,
+  spreadsheetUrl,
+} from "./google.ts";
 import type { DraftObject, FieldSchema } from "./schema.ts";
 import { buildBalanceSheet, mergeBalanceSheet } from "./sheet.ts";
 
@@ -32,14 +37,29 @@ try {
     google
       ? `Spreadsheet: ${google.spreadsheet()?.name ?? "choose…"}`
       : "Spreadsheet: enter Google keys first";
+  const open = document.createElement("a");
+  open.className = "balance-link-button";
+  open.textContent = "Open in Google Sheets";
+  open.target = "_blank";
+  open.rel = "noopener";
+  const refreshChoice = (error?: unknown) => {
+    choose.textContent = chooseLabel();
+    if (error) {
+      choose.textContent += ` (${error instanceof Error ? error.message : error})`;
+    }
+    const id = google?.spreadsheet()?.id;
+    open.hidden = !id;
+    if (id) open.href = spreadsheetUrl(id);
+  };
   const choose = button(chooseLabel(), async () => {
     try {
       await google?.pickSpreadsheet();
-      choose.textContent = chooseLabel();
+      refreshChoice();
     } catch (error) {
-      choose.textContent = `${chooseLabel()} (${error instanceof Error ? error.message : error})`;
+      refreshChoice(error);
     }
   });
+  refreshChoice();
   choose.disabled = !google;
   const requireGoogle = () => {
     if (!google) throw new Error("Enter Google keys first.");
@@ -81,7 +101,7 @@ try {
     });
     keysForm.hidden = true;
     choose.disabled = false;
-    choose.textContent = chooseLabel();
+    refreshChoice();
   });
   const keys = button("Google keys", () => {
     keysForm.hidden = !keysForm.hidden;
@@ -93,7 +113,7 @@ try {
     schema,
     projectId,
     labels,
-    actions: [keys, keysForm, choose],
+    actions: [keys, keysForm, choose, open],
     sheets: {
       read: () => requireGoogle().read(),
       write: (tabs, snapshot) => requireGoogle().write(tabs, snapshot),

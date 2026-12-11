@@ -80,7 +80,7 @@ Then:
 
 1. Start the standalone editor and open exactly `http://127.0.0.1:8081`, not `localhost`, or Google refuses to sign you in.
 2. In the top bar, paste the **OAuth client ID** and **API key** and click **Connect**. The editor remembers them in this browser. Click **Google keys** to change them.
-3. Click **Spreadsheet: choose…**, sign in to Google, allow access, and pick the shared spreadsheet. If someone else created it, it is under **Shared with me**. The spreadsheet name appears on the button.
+3. Click **Spreadsheet: choose…**, sign in to Google, allow access, and pick the shared spreadsheet. If someone else created it, it is under **Shared with me**. The spreadsheet name appears on the button, and **Open in Google Sheets** next to it opens the spreadsheet in a new tab.
 
 On first sign-in Google may warn that the app is not verified: click **Continue**. If you see `Error 403: access_denied`, your account is not in **Test users**: ask the person who set up the project.
 

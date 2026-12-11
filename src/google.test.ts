@@ -11,6 +11,7 @@ import {
   readSpreadsheet,
   saveGoogleSetup,
   snapshotTitle,
+  spreadsheetUrl,
 } from "./google.ts";
 import { buildBalanceSheet } from "./sheet.ts";
 
@@ -303,5 +304,13 @@ describe("project-scoped Google storage", () => {
       name: "Default B",
     });
     expect(clientC.spreadsheet()).toBeUndefined();
+  });
+});
+
+describe("spreadsheetUrl", () => {
+  it("opens the spreadsheet in the Google Sheets editor", () => {
+    expect(spreadsheetUrl("1AbC-d_E")).toBe(
+      "https://docs.google.com/spreadsheets/d/1AbC-d_E/edit",
+    );
   });
 });
