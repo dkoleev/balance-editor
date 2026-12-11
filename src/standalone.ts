@@ -37,20 +37,6 @@ try {
     google
       ? `Spreadsheet: ${google.spreadsheet()?.name ?? "choose…"}`
       : "Spreadsheet: enter Google keys first";
-  const open = document.createElement("a");
-  open.className = "balance-link-button";
-  open.textContent = "Open in Google Sheets";
-  open.target = "_blank";
-  open.rel = "noopener";
-  const refreshChoice = (error?: unknown) => {
-    choose.textContent = chooseLabel();
-    if (error) {
-      choose.textContent += ` (${error instanceof Error ? error.message : error})`;
-    }
-    const id = google?.spreadsheet()?.id;
-    open.hidden = !id;
-    if (id) open.href = spreadsheetUrl(id);
-  };
   const choose = button(chooseLabel(), async () => {
     try {
       await google?.pickSpreadsheet();
@@ -59,6 +45,20 @@ try {
       refreshChoice(error);
     }
   });
+  const sheetsLink = document.createElement("a");
+  sheetsLink.className = "balance-link-button";
+  sheetsLink.textContent = "Open in Google Sheets";
+  sheetsLink.target = "_blank";
+  sheetsLink.rel = "noopener";
+  const refreshChoice = (error?: unknown) => {
+    choose.textContent = chooseLabel();
+    if (error) {
+      choose.textContent += ` (${error instanceof Error ? error.message : error})`;
+    }
+    const id = google?.spreadsheet()?.id;
+    sheetsLink.hidden = !id;
+    if (id) sheetsLink.href = spreadsheetUrl(id);
+  };
   refreshChoice();
   choose.disabled = !google;
   const requireGoogle = () => {
@@ -113,7 +113,7 @@ try {
     schema,
     projectId,
     labels,
-    actions: [keys, keysForm, choose, open],
+    actions: [keys, keysForm, choose, sheetsLink],
     sheets: {
       read: () => requireGoogle().read(),
       write: (tabs, snapshot) => requireGoogle().write(tabs, snapshot),
