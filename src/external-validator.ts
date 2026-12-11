@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -93,6 +93,32 @@ async function runModuleValidator(
   return normalizeExternalIssues(await fn(draft));
 }
 
+/**
+ * Kills a shell-spawned child with its descendants, then calls `done`.
+ */
+export function killProcessTree(child: ChildProcess, done: () => void): void {
+  if (process.platform === "win32" && child.pid !== undefined) {
+    // Killing cmd.exe alone leaves the real process holding its working directory.
+    const taskkill = join(
+      process.env.SystemRoot ?? "C:\\Windows",
+      "System32",
+      "taskkill.exe",
+    );
+    execFile(
+      taskkill,
+      ["/pid", String(child.pid), "/t", "/f"],
+      { timeout: WINDOWS_CLEANUP_TIMEOUT_MS },
+      (killError) => {
+        if (killError) child.kill();
+        done();
+      },
+    );
+    return;
+  }
+  child.kill();
+  done();
+}
+
 async function runCommandValidator(
   config: Extract<ExternalValidatorConfig, { type: "command" }>,
   draft: DraftObject,
@@ -114,26 +140,7 @@ async function runCommandValidator(
       const error = new Error(
         `External validator timed out after ${timeoutMs}ms.`,
       );
-      if (process.platform === "win32" && child.pid !== undefined) {
-        // Killing cmd.exe alone leaves the validator holding its working directory.
-        const taskkill = join(
-          process.env.SystemRoot ?? "C:\\Windows",
-          "System32",
-          "taskkill.exe",
-        );
-        execFile(
-          taskkill,
-          ["/pid", String(child.pid), "/t", "/f"],
-          { timeout: WINDOWS_CLEANUP_TIMEOUT_MS },
-          (killError) => {
-            if (killError) child.kill();
-            rejectPromise(error);
-          },
-        );
-        return;
-      }
-      child.kill();
-      rejectPromise(error);
+      killProcessTree(child, () => rejectPromise(error));
     }, timeoutMs);
 
     child.stdout.setEncoding("utf8");

@@ -30,7 +30,7 @@ Optional manifest in the data directory:
 }
 ```
 
-`validateCommand` runs in the data directory, receives the whole draft on stdin, and prints a JSON array of `{ "path": [...], "message": "..." }` issues. `postSave` hooks run after every successful save.
+`validateCommand` runs in the data directory, receives the whole draft on stdin, and prints a JSON array of `{ "path": [...], "message": "..." }` issues. `postSave` hooks run one after another after every successful save; a hook still running after 15s (`postSaveTimeoutMs` server option) is aborted and the next one runs.
 
 ## JavaScript API
 

@@ -6,6 +6,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
 import {
+  killProcessTree,
   runExternalValidator,
   type ExternalValidatorConfig,
   type ExternalValidatorFn,
@@ -27,6 +28,8 @@ export interface BalanceEditorServerOptions {
   projectId?: string;
   labels?: Record<string, string>;
   onError?: (message: string) => void;
+  /** Per postSave hook; a hook still running after it is aborted. Defaults to 15s. */
+  postSaveTimeoutMs?: number;
 }
 
 const SaveRequestSchema = z.object({
@@ -83,29 +86,48 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   }
 }
 
-function runCommandHook(command: string, cwd: string, payload: string) {
+function runCommandHook(
+  command: string,
+  cwd: string,
+  payload: string,
+  timeoutMs: number,
+) {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(command, {
       shell: true,
       cwd,
       stdio: ["pipe", "ignore", "pipe"],
     });
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killProcessTree(child, () =>
+        reject(
+          new Error(`postSave "${command}" timed out after ${timeoutMs}ms`),
+        ),
+      );
+    }, timeoutMs);
     let stderr = "";
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => {
       stderr += chunk;
     });
     child.stdin.on("error", () => {});
-    child.on("error", reject);
-    child.on("close", (code) =>
-      code === 0
-        ? resolve()
-        : reject(
-            new Error(
-              `postSave "${command}" exited with ${code}: ${stderr.trim()}`,
-            ),
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (timedOut) return;
+      if (code === 0) resolve();
+      else
+        reject(
+          new Error(
+            `postSave "${command}" exited with ${code}: ${stderr.trim()}`,
           ),
-    );
+        );
+    });
     child.stdin.end(payload);
   });
 }
@@ -114,18 +136,20 @@ async function runPostSaveHooks(
   hooks: PostSaveHook[],
   cwd: string,
   payload: string,
+  timeoutMs: number,
   onError?: (message: string) => void,
 ): Promise<void> {
   for (const hook of hooks) {
     try {
       if ("command" in hook) {
-        await runCommandHook(hook.command, cwd, payload);
+        await runCommandHook(hook.command, cwd, payload, timeoutMs);
         continue;
       }
       const response = await fetch(hook.webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: payload,
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) {
         throw new Error(
@@ -280,6 +304,7 @@ export function createBalanceRequestHandler(
           projectId: project.manifest.projectId ?? options?.projectId,
           files: writes.map(({ domain, path }) => ({ domain, path })),
         }),
+        options?.postSaveTimeoutMs ?? 15_000,
         options?.onError,
       );
     }

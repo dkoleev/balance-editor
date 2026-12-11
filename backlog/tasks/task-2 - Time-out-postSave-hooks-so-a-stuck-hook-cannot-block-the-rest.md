@@ -1,9 +1,11 @@
 ---
 id: TASK-2
 title: Time out postSave hooks so a stuck hook cannot block the rest
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-11T12:33:50Z'
+updated_date: '2026-12-11T12:54:03Z'
 labels: []
 dependencies: []
 references:
@@ -22,8 +24,23 @@ postSave hooks from balance-editor.json run one after another, after the save re
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A webhook hook that does not answer within the timeout is aborted, reported through onError, and the next hook still runs
-- [ ] #2 A command hook that does not exit within the timeout is killed (including on Windows), reported through onError, and the next hook still runs
-- [ ] #3 Hooks that finish in time behave as before
-- [ ] #4 Tests in src/server.test.ts cover a hanging webhook and a hanging command
+- [x] #1 A webhook hook that does not answer within the timeout is aborted, reported through onError, and the next hook still runs
+- [x] #2 A command hook that does not exit within the timeout is killed (including on Windows), reported through onError, and the next hook still runs
+- [x] #3 Hooks that finish in time behave as before
+- [x] #4 Tests in src/server.test.ts cover a hanging webhook and a hanging command
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Export the process-tree kill from src/external-validator.ts so validator and hooks share it.
+2. Add BalanceEditorServerOptions.postSaveTimeoutMs (default 15s, same as validateCommand).
+3. Webhook: fetch with AbortSignal.timeout; command: timer that kills the tree and rejects.
+4. Tests in src/server.test.ts: hanging webhook + hanging command, then a hook that still runs.
+<!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Each postSave hook now has a timeout (BalanceEditorServerOptions.postSaveTimeoutMs, default 15s like validateCommand). Webhooks use AbortSignal.timeout; command hooks are killed with the process tree (taskkill /t /f on Windows), now shared with the validator as killProcessTree. A timeout is reported through onError and the next hook runs. Verified by two new tests in src/server.test.ts (hanging webhook, hanging command, each followed by a hook that must still run) and the existing postSave test, plus the full suite (91 passing), tsc and oxlint. The timeout is not configurable from balance-editor.json; it is a server option only.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -425,6 +425,67 @@ describe("balance-editor-server discovery", () => {
       hp: 50,
     });
   });
+
+  async function saveWithHooks(postSave: unknown[]) {
+    const dir = makeTempDir();
+    writeFileSync(join(dir, "units.json"), JSON.stringify({ hp: 10 }));
+    writeFileSync(
+      join(dir, "hook.mjs"),
+      `import { writeFileSync } from "node:fs";
+      writeFileSync("hook-ran", "");\n`,
+    );
+    writeFileSync(
+      join(dir, "balance-editor.json"),
+      JSON.stringify({
+        postSave: [...postSave, { command: `"${process.execPath}" hook.mjs` }],
+      }),
+    );
+    const errors: string[] = [];
+    const { baseUrl } = await startServer(dir, {
+      postSaveTimeoutMs: 300,
+      onError: (message) => errors.push(message),
+    });
+    const { revisions } = (await (
+      await fetch(`${baseUrl}/api/balance`)
+    ).json()) as { revisions: Record<string, string> };
+    const res = await fetch(`${baseUrl}/api/balance`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Origin: baseUrl },
+      body: JSON.stringify({
+        files: [
+          { domain: "units", revision: revisions.units, data: { hp: 11 } },
+        ],
+      }),
+    });
+    expect(res.status).toBe(200);
+    await vi.waitFor(() =>
+      expect(existsSync(join(dir, "hook-ran"))).toBe(true),
+    );
+    return errors;
+  }
+
+  it("aborts a postSave webhook that never answers and runs the next hook", async () => {
+    const hanging = createServer(() => {});
+    servers.push(hanging);
+    await new Promise<void>((resolve) =>
+      hanging.listen(0, "127.0.0.1", resolve),
+    );
+    const { port } = hanging.address() as { port: number };
+
+    const errors = await saveWithHooks([
+      { webhook: `http://127.0.0.1:${port}/saved` },
+    ]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/timeout|timed out/);
+  });
+
+  it("kills a postSave command that never exits and runs the next hook", async () => {
+    const errors = await saveWithHooks([
+      { command: `"${process.execPath}" -e "setInterval(() => {}, 1000)"` },
+    ]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/timeout|timed out/);
+  });
 });
 
 describe("balance-editor-server project boundaries", () => {
