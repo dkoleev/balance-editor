@@ -87,7 +87,7 @@ try {
     keysForm.hidden = !keysForm.hidden;
   });
   keys.title =
-    "OAuth client ID and API key from docs/balance-google-sheets.md.";
+    "OAuth client ID and API key: see docs/google-sheets-setup.md in @dkoleev/balance-editor.";
 
   mountBalanceForm(config, config, {
     schema,

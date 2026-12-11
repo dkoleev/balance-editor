@@ -10,6 +10,8 @@ npx @dkoleev/balance-editor path/to/data --port 8081
 
 Open `http://127.0.0.1:8081/`. The editor finds `*.json` files in the directory, follows their `$schema` references (or infers a schema from the values), validates edits with Ajv, and saves with atomic writes and revision checks.
 
+How to use the editor, including Google Sheets: [docs/user-guide.md](docs/user-guide.md).
+
 ## `balance-editor.json`
 
 Optional manifest in the data directory:
@@ -43,7 +45,7 @@ import {
 
 ## Google Sheets
 
-The toolbar can export the draft to a Google spreadsheet and import it back. Enter an OAuth client ID and API key for the origin `http://127.0.0.1:8081`.
+The toolbar can export the saved values to a shared Google spreadsheet and import edits back. One-time Google Cloud setup: [docs/google-sheets-setup.md](docs/google-sheets-setup.md).
 
 ## Development
 
