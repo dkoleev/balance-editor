@@ -3,8 +3,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { z } from "zod";
-
 import {
   killProcessTree,
   runExternalValidator,
@@ -32,23 +30,36 @@ export interface BalanceEditorServerOptions {
   postSaveTimeoutMs?: number;
 }
 
-const SaveRequestSchema = z.object({
-  files: z
-    .array(
-      z.object({
-        domain: z.string(),
-        revision: z.string(),
-        data: z.record(z.string(), z.unknown()),
-      }),
-    )
-    .min(1)
-    .refine(
-      (files) =>
-        new Set(files.map(({ domain }) => domain)).size === files.length,
-    ),
+type SaveRequest = {
+  files: { domain: string; revision: string; data: DraftObject }[];
+};
+
+const validateSaveRequest = createAjvValidator({
+  type: "object",
+  required: ["files"],
+  properties: {
+    files: {
+      type: "array",
+      minItems: 1,
+      items: {
+        type: "object",
+        required: ["domain", "revision", "data"],
+        properties: {
+          domain: { type: "string" },
+          revision: { type: "string" },
+          data: { type: "object" },
+        },
+      },
+    },
+  },
 });
 
-type SaveRequest = z.infer<typeof SaveRequestSchema>;
+function parseSaveRequest(body: unknown): SaveRequest | undefined {
+  if (!validateSaveRequest(body as DraftObject).success) return undefined;
+  const request = body as SaveRequest;
+  const domains = new Set(request.files.map(({ domain }) => domain));
+  return domains.size === request.files.length ? request : undefined;
+}
 
 const DEFAULT_POST_SAVE_TIMEOUT_MS = 15_000;
 
@@ -352,12 +363,12 @@ export function createBalanceRequestHandler(
         reply(response, 403, { error: "Save from the local editor page." });
         return;
       }
-      const result = SaveRequestSchema.safeParse(await readBody(request));
-      if (!result.success) {
+      const saveRequest = parseSaveRequest(await readBody(request));
+      if (!saveRequest) {
         reply(response, 400, { error: "Invalid save request." });
         return;
       }
-      const queued = pendingSave.then(() => save(result.data, response));
+      const queued = pendingSave.then(() => save(saveRequest, response));
       pendingSave = queued.catch(() => {});
       await queued;
     } catch (error) {

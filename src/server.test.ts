@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { loadBalanceProject } from "./project.ts";
 import {
   createBalanceRequestHandler,
   type BalanceEditorServerOptions,
@@ -642,4 +643,52 @@ describe("balance-editor-server guards", () => {
     ).toBe(200);
     expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ reelCount: 4 });
   });
+});
+
+describe("request and manifest shape checks", () => {
+  it("rejects malformed save requests with HTTP 400 without touching disk", async () => {
+    const dir = makeTempDir();
+    const path = join(dir, "run.json");
+    writeFileSync(path, JSON.stringify({ reelCount: 3 }));
+    const { baseUrl } = await startServer(dir);
+    const { revisions } = (await (
+      await fetch(`${baseUrl}/api/balance`)
+    ).json()) as { revisions: Record<string, string> };
+    const file = { domain: "run", revision: revisions.run, data: {} };
+
+    for (const body of [
+      null,
+      [],
+      {},
+      { files: [] },
+      { files: [{ ...file, data: [] }] },
+      { files: [{ ...file, revision: 1 }] },
+      { files: [file, file] },
+    ]) {
+      const res = await fetch(`${baseUrl}/api/balance`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Origin: baseUrl },
+        body: JSON.stringify(body),
+      });
+      expect(res.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ reelCount: 3 });
+  });
+
+  it.each([
+    [{ files: [] }, "files"],
+    [{ postSave: [{ webhook: "not a url" }] }, "postSave"],
+    [{ postSave: [{ command: "x", extra: 1 }] }, "postSave"],
+    [{ unknownKey: true }, "unknownKey"],
+  ])(
+    "fails to load a balance-editor.json of %j naming %s",
+    async (manifest, field) => {
+      const dir = makeTempDir();
+      writeFileSync(join(dir, "balance-editor.json"), JSON.stringify(manifest));
+
+      const error = await loadBalanceProject(dir).catch((e: Error) => e);
+      expect(String(error)).toContain("Invalid balance-editor.json:");
+      expect(String(error)).toContain(field);
+    },
+  );
 });

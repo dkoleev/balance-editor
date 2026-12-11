@@ -1,30 +1,61 @@
 import { glob, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-import { z } from "zod";
-
-import { inferSchema, type FieldSchema } from "./schema.ts";
+import { inferSchema, type DraftObject, type FieldSchema } from "./schema.ts";
+import { createAjvValidator } from "./validate.ts";
 
 export const MANIFEST_FILE = "balance-editor.json";
 
-const PostSaveHookSchema = z.union([
-  z.object({ command: z.string().min(1) }).strict(),
-  z.object({ webhook: z.url() }).strict(),
-]);
+export type PostSaveHook = { command: string } | { webhook: string };
 
-const ManifestSchema = z
-  .object({
-    projectId: z.string().min(1).optional(),
-    files: z.array(z.string().min(1)).min(1).optional(),
-    schemas: z.record(z.string(), z.string()).optional(),
-    labels: z.record(z.string(), z.string()).optional(),
-    validateCommand: z.string().min(1).optional(),
-    postSave: z.array(PostSaveHookSchema).optional(),
-  })
-  .strict();
+export type BalanceManifest = {
+  projectId?: string;
+  files?: string[];
+  schemas?: Record<string, string>;
+  labels?: Record<string, string>;
+  validateCommand?: string;
+  postSave?: PostSaveHook[];
+};
 
-export type BalanceManifest = z.infer<typeof ManifestSchema>;
-export type PostSaveHook = z.infer<typeof PostSaveHookSchema>;
+const nonEmptyString = { type: "string", minLength: 1 };
+const stringRecord = {
+  type: "object",
+  additionalProperties: { type: "string" },
+};
+
+const validateManifest = createAjvValidator({
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    projectId: nonEmptyString,
+    files: { type: "array", minItems: 1, items: nonEmptyString },
+    schemas: stringRecord,
+    labels: stringRecord,
+    validateCommand: nonEmptyString,
+    postSave: {
+      type: "array",
+      items: {
+        anyOf: [
+          {
+            type: "object",
+            additionalProperties: false,
+            required: ["command"],
+            properties: { command: nonEmptyString },
+          },
+          {
+            type: "object",
+            additionalProperties: false,
+            required: ["webhook"],
+            // Hooks are sent with fetch, which only speaks http(s).
+            properties: {
+              webhook: { type: "string", pattern: "^https?://\\S+$" },
+            },
+          },
+        ],
+      },
+    },
+  },
+});
 
 export interface BalanceFile {
   file: string;
@@ -52,13 +83,14 @@ async function readManifest(directory: string): Promise<BalanceManifest> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
     throw error;
   }
-  const result = ManifestSchema.safeParse(raw);
+  const result = validateManifest(raw as DraftObject);
   if (!result.success) {
-    throw new Error(
-      `Invalid ${MANIFEST_FILE}: ${z.prettifyError(result.error)}`,
+    const issues = result.issues.map(
+      ({ path, message }) => `${path.join(".") || "(root)"} ${message}`,
     );
+    throw new Error(`Invalid ${MANIFEST_FILE}: ${issues.join("; ")}`);
   }
-  return result.data;
+  return raw as BalanceManifest;
 }
 
 const toPosix = (path: string) => path.replaceAll("\\", "/");
