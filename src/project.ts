@@ -2,7 +2,7 @@ import { glob, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { inferSchema, type DraftObject, type FieldSchema } from "./schema.ts";
-import { createAjvValidator } from "./validate.ts";
+import { createAjvValidator, type BalanceIssue } from "./validate.ts";
 
 export const MANIFEST_FILE = "balance-editor.json";
 
@@ -23,7 +23,7 @@ const stringRecord = {
   additionalProperties: { type: "string" },
 };
 
-const validateManifest = createAjvValidator({
+const validateManifest = createAjvValidator<BalanceManifest>({
   type: "object",
   additionalProperties: false,
   properties: {
@@ -35,23 +35,12 @@ const validateManifest = createAjvValidator({
     postSave: {
       type: "array",
       items: {
-        anyOf: [
-          {
-            type: "object",
-            additionalProperties: false,
-            required: ["command"],
-            properties: { command: nonEmptyString },
-          },
-          {
-            type: "object",
-            additionalProperties: false,
-            required: ["webhook"],
-            // Hooks are sent with fetch, which only speaks http(s).
-            properties: {
-              webhook: { type: "string", pattern: "^https?://\\S+$" },
-            },
-          },
-        ],
+        // Exactly one of command or webhook; webhook URLs are checked in readManifest.
+        type: "object",
+        additionalProperties: false,
+        minProperties: 1,
+        maxProperties: 1,
+        properties: { command: nonEmptyString, webhook: { type: "string" } },
       },
     },
   },
@@ -83,14 +72,23 @@ async function readManifest(directory: string): Promise<BalanceManifest> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
     throw error;
   }
-  const result = validateManifest(raw as DraftObject);
-  if (!result.success) {
-    const issues = result.issues.map(
+  const fail = (issues: BalanceIssue[]): never => {
+    const lines = issues.map(
       ({ path, message }) => `${path.join(".") || "(root)"} ${message}`,
     );
-    throw new Error(`Invalid ${MANIFEST_FILE}: ${issues.join("; ")}`);
+    throw new Error(`Invalid ${MANIFEST_FILE}: ${lines.join("; ")}`);
+  };
+  const result = validateManifest(raw as DraftObject);
+  if (!result.success) return fail(result.issues);
+  const badWebhook = (result.data.postSave ?? []).findIndex(
+    (hook) => "webhook" in hook && !URL.canParse(hook.webhook),
+  );
+  if (badWebhook >= 0) {
+    fail([
+      { path: ["postSave", badWebhook, "webhook"], message: "must be a URL" },
+    ]);
   }
-  return raw as BalanceManifest;
+  return result.data;
 }
 
 const toPosix = (path: string) => path.replaceAll("\\", "/");

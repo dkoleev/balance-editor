@@ -677,8 +677,12 @@ describe("request and manifest shape checks", () => {
 
   it.each([
     [{ files: [] }, "files"],
-    [{ postSave: [{ webhook: "not a url" }] }, "postSave"],
-    [{ postSave: [{ command: "x", extra: 1 }] }, "postSave"],
+    [
+      { postSave: [{ webhook: "http://[" }] },
+      "postSave.0.webhook must be a URL",
+    ],
+    [{ postSave: [{ command: "x", extra: 1 }] }, "postSave.0.extra"],
+    [{ postSave: [{}] }, "postSave.0"],
     [{ unknownKey: true }, "unknownKey"],
   ])(
     "fails to load a balance-editor.json of %j naming %s",

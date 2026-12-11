@@ -34,7 +34,7 @@ type SaveRequest = {
   files: { domain: string; revision: string; data: DraftObject }[];
 };
 
-const validateSaveRequest = createAjvValidator({
+const validateSaveRequest = createAjvValidator<SaveRequest>({
   type: "object",
   required: ["files"],
   properties: {
@@ -55,10 +55,11 @@ const validateSaveRequest = createAjvValidator({
 });
 
 function parseSaveRequest(body: unknown): SaveRequest | undefined {
-  if (!validateSaveRequest(body as DraftObject).success) return undefined;
-  const request = body as SaveRequest;
-  const domains = new Set(request.files.map(({ domain }) => domain));
-  return domains.size === request.files.length ? request : undefined;
+  const result = validateSaveRequest(body as DraftObject);
+  if (!result.success) return undefined;
+  const { files } = result.data;
+  const domains = new Set(files.map(({ domain }) => domain));
+  return domains.size === files.length ? result.data : undefined;
 }
 
 const DEFAULT_POST_SAVE_TIMEOUT_MS = 15_000;

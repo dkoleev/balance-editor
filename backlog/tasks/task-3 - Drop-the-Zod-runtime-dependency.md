@@ -1,11 +1,11 @@
 ---
 id: TASK-3
 title: Drop the Zod runtime dependency
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-11T12:33:52Z'
-updated_date: '2026-12-11T13:08:53Z'
+updated_date: '2026-12-11T13:10:38Z'
 labels: []
 dependencies: []
 references:
@@ -43,4 +43,12 @@ The Balance Editor is meant for any engine (Unity, Defold, PixiJS), and the desi
 
 <!-- SECTION:NOTES:BEGIN -->
 Manifest and save-request shapes are now JSON Schemas run through createAjvValidator; types are hand-written. Webhook check is ^https?:// (stricter than z.url, but fetch only sends http(s) anyway). Added tests: malformed PUT bodies -> 400 with no write; bad manifests fail loadBalanceProject naming the field. tsc, oxlint, full vitest pass. Pre-existing flake: "kills a postSave command that never exits" sometimes fails on Windows with EPERM removing the temp dir in afterEach (killed process still holds it).
+
+Review fixes: webhook URLs checked with URL.canParse after the schema (matches z.url: malformed URLs fail at startup, any scheme allowed); postSave items are one object with exactly one of command/webhook so errors name the bad key instead of both anyOf branches; validators use createAjvValidator<T> and result.data instead of casts. Left as-is: TS types and JSON Schemas are written side by side (no inference without Zod); three slightly different issue formatters across project/server/sheet.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Removed the zod runtime dependency. balance-editor.json and the PUT /api/balance body are now validated with JSON Schemas via the existing createAjvValidator (Ajv). Bad manifests still fail at startup with field-named messages (e.g. "postSave.0.webhook must be a URL"); malformed save bodies still get 400 before any write. New tests cover both. tsc, oxlint and the full vitest suite (98) pass. Known pre-existing flake: the TASK-2 test "kills a postSave command that never exits" occasionally fails on Windows with EPERM removing its temp dir.
+<!-- SECTION:FINAL_SUMMARY:END -->
