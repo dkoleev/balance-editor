@@ -1,0 +1,550 @@
+.balance-launch,
+.balance-editor {
+  --bg: #1b1b1e;
+  --panel: #232327;
+  --raised: #2c2c31;
+  --line: #3a3a40;
+  --text: #d6d6db;
+  --muted: #8d8d96;
+  --accent: #e5484d;
+  --dirty: #d9a441;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--text);
+  background: var(--bg);
+  font:
+    0.8125rem/1.4 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+
+.balance-launch {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.balance-editor {
+  box-sizing: border-box;
+  width: calc(100% - 1rem);
+  height: calc(100% - 1rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.balance-editor[open],
+.balance-standalone .balance-editor {
+  display: grid;
+  grid-template:
+    "toolbar toolbar toolbar" auto
+    "outline feed json" minmax(0, 1fr)
+    "status status status" auto
+    / minmax(12rem, 18rem) minmax(0, 1fr) auto;
+}
+
+.balance-standalone {
+  margin: 0;
+  background: #111113;
+}
+
+.balance-standalone .balance-editor {
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+.balance-editor::backdrop {
+  background: #000000b3;
+}
+
+.balance-toolbar {
+  grid-area: toolbar;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.balance-toolbar > :last-child:is(button) {
+  margin-left: auto;
+}
+
+.balance-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.balance-editor h1,
+.balance-editor h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.balance-editor button,
+.balance-launch {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  color: inherit;
+  background: var(--raised);
+  font: inherit;
+  cursor: pointer;
+}
+
+.balance-editor button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.balance-editor .balance-primary:not(:disabled) {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+}
+
+.balance-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.balance-editor :focus-visible,
+.balance-launch:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.balance-outline {
+  grid-area: outline;
+  overflow: auto;
+  padding: 0.35rem 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.balance-outline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance-outline ul ul {
+  margin-left: 0.6rem;
+  border-left: 1px solid var(--line);
+}
+
+.balance-outline ul:empty {
+  display: none;
+}
+
+.balance-outline-row {
+  display: flex;
+  align-items: center;
+}
+
+.balance-editor .balance-outline button {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.05rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance-editor .balance-outline button[aria-current] {
+  box-shadow: inset 2px 0 var(--accent);
+  background: var(--raised);
+}
+
+.balance-count {
+  margin-right: 0.5rem;
+  padding: 0 0.35rem;
+  border-radius: 0.6rem;
+  color: #fff;
+  background: var(--accent);
+  font: 0.6875rem var(--mono);
+}
+
+.balance-json {
+  grid-area: json;
+  width: min(28rem, 35vw);
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.balance-json pre {
+  margin: 0;
+  padding: 0.35rem 0;
+  font: 0.75rem/1.4 var(--mono);
+}
+
+.balance-json-note {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  color: var(--accent);
+}
+
+.balance-json span {
+  display: block;
+  padding: 0 0.5rem;
+}
+
+.balance-json .balance-json-hit {
+  box-shadow: inset 2px 0 var(--dirty);
+  background: color-mix(in srgb, var(--dirty) 15%, transparent);
+}
+
+.balance-feed {
+  grid-area: feed;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.75rem;
+}
+
+/* Lets the last sections scroll to the top so the outline can track them. */
+.balance-feed::after {
+  content: "";
+  display: block;
+  height: 80%;
+}
+
+.balance-group > summary {
+  padding: 0.1rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.balance-feed > .balance-group {
+  margin-bottom: 0.25rem;
+}
+
+.balance-feed > .balance-group > summary {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.balance-file,
+.balance-outline-row button,
+.balance-editor input,
+.balance-editor select {
+  font-family: var(--mono);
+}
+
+.balance-file {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.balance-children {
+  margin-left: 0.3rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--line);
+}
+
+.balance-field label {
+  display: grid;
+  grid-template-columns: minmax(9rem, 16rem) minmax(0, 16rem);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.05rem 0;
+  overflow-wrap: anywhere;
+}
+
+.balance-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.balance-field label:hover {
+  background: var(--panel);
+}
+
+.balance-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+
+.balance-field > label {
+  flex: 0 1 32.75rem;
+  min-width: 0;
+}
+
+.balance-field > .balance-error {
+  flex-basis: 100%;
+}
+
+.balance-dirty {
+  box-shadow: -0.4rem 0 0 -0.2rem var(--dirty);
+}
+
+.balance-dirty input,
+.balance-dirty select {
+  border-color: var(--dirty);
+}
+
+.balance-was {
+  color: var(--muted);
+  font: 0.75rem var(--mono);
+}
+
+.balance-editor .balance-revert {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+.balance-count.balance-changed {
+  color: var(--bg);
+  background: var(--dirty);
+}
+
+.balance-editor input,
+.balance-editor select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.2rem;
+  color: inherit;
+  background: var(--bg);
+  font-size: 0.8125rem;
+}
+
+.balance-editor input[type="checkbox"] {
+  justify-self: start;
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: var(--accent);
+}
+
+.balance-editor input[aria-invalid="true"],
+.balance-editor select[aria-invalid="true"] {
+  border-color: var(--accent);
+}
+
+.balance-error,
+.balance-issues {
+  color: var(--accent);
+}
+
+.balance-error {
+  display: block;
+}
+
+.balance-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.balance-list > li > :first-child {
+  min-width: 0;
+}
+
+.balance-list .balance-actions button {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+.balance-children > button {
+  margin: 0.15rem 0;
+}
+
+.balance-statusbar {
+  grid-area: status;
+  padding: 0.25rem 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.balance-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.balance-editor .balance-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.balance-panel {
+  max-height: min(20dvh, 6rem);
+  margin: 0 0 0.25rem;
+  padding-left: 1.25rem;
+  overflow: auto;
+}
+
+.balance-editor .balance-panel button {
+  font-family: var(--mono);
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.balance-status {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.balance-help[open] {
+  min-width: 20rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.balance-help dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+}
+
+.balance-help dd {
+  margin: 0;
+}
+
+.balance-help kbd {
+  font-family: var(--mono);
+}
+
+@media (max-width: 40rem) {
+  .balance-editor[open],
+  .balance-standalone .balance-editor {
+    grid-template:
+      "toolbar" auto
+      "outline" minmax(0, 25%)
+      "feed" minmax(0, 1fr)
+      "json" auto
+      "status" auto
+      / minmax(0, 1fr);
+  }
+
+  .balance-outline {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .balance-json {
+    width: auto;
+    max-height: 30dvh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.balance-editor [hidden] {
+  display: none !important;
+}
+
+.balance-editor .balance-filters input[type="search"] {
+  width: 14rem;
+}
+
+.balance-editor .balance-filters button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.balance-editor .balance-match > label {
+  background: color-mix(in srgb, var(--dirty) 15%, transparent);
+}
+
+.balance-view {
+  margin: 0.15rem 0;
+}
+
+.balance-editor .balance-view [aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.balance-table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.balance-table th,
+.balance-table td {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.balance-table thead th {
+  background: var(--panel);
+}
+
+.balance-table .balance-field label {
+  display: block;
+  min-width: 5rem;
+}
+
+.balance-table .balance-field label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.balance-table .balance-missing {
+  background: var(--raised);
+}
+
+.balance-null-badge {
+  color: var(--muted);
+  font: 0.75rem var(--mono);
+  font-style: italic;
+}
+
+.balance-dict-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.balance-dict-entry input,
+.balance-dict-add input {
+  width: 10rem;
+}
+
+.balance-dict-add,
+.balance-optional-add {
+  margin: 0.2rem 0;
+}
+
+.balance-inline-error {
+  color: var(--accent);
+  font-size: 0.75rem;
+}
