@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-11T12:33:50Z'
-updated_date: '2026-12-11T12:54:03Z'
+updated_date: '2026-12-11T12:55:37Z'
 labels: []
 dependencies: []
 references:
@@ -38,6 +38,12 @@ postSave hooks from balance-editor.json run one after another, after the save re
 3. Webhook: fetch with AbortSignal.timeout; command: timer that kills the tree and rejects.
 4. Tests in src/server.test.ts: hanging webhook + hanging command, then a hook that still runs.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Review: named DEFAULT_POST_SAVE_TIMEOUT_MS; command test now asserts the hook PID is dead (verified it fails with the Windows tree-kill disabled). Known limit, pre-existing in validateCommand too: on macOS/Linux killProcessTree kills only the shell, so a shell that forks instead of exec'ing a command leaves it running.
+<!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
