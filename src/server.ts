@@ -50,6 +50,8 @@ const SaveRequestSchema = z.object({
 
 type SaveRequest = z.infer<typeof SaveRequestSchema>;
 
+const DEFAULT_POST_SAVE_TIMEOUT_MS = 15_000;
+
 const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/;
 
 function formatIssueSummary(issues: BalanceIssue[]): string {
@@ -304,7 +306,7 @@ export function createBalanceRequestHandler(
           projectId: project.manifest.projectId ?? options?.projectId,
           files: writes.map(({ domain, path }) => ({ domain, path })),
         }),
-        options?.postSaveTimeoutMs ?? 15_000,
+        options?.postSaveTimeoutMs ?? DEFAULT_POST_SAVE_TIMEOUT_MS,
         options?.onError,
       );
     }

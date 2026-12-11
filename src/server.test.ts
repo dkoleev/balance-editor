@@ -461,7 +461,7 @@ describe("balance-editor-server discovery", () => {
     await vi.waitFor(() =>
       expect(existsSync(join(dir, "hook-ran"))).toBe(true),
     );
-    return errors;
+    return { errors, dir };
   }
 
   it("aborts a postSave webhook that never answers and runs the next hook", async () => {
@@ -472,7 +472,7 @@ describe("balance-editor-server discovery", () => {
     );
     const { port } = hanging.address() as { port: number };
 
-    const errors = await saveWithHooks([
+    const { errors } = await saveWithHooks([
       { webhook: `http://127.0.0.1:${port}/saved` },
     ]);
     expect(errors).toHaveLength(1);
@@ -480,11 +480,15 @@ describe("balance-editor-server discovery", () => {
   });
 
   it("kills a postSave command that never exits and runs the next hook", async () => {
-    const errors = await saveWithHooks([
-      { command: `"${process.execPath}" -e "setInterval(() => {}, 1000)"` },
+    const { errors, dir } = await saveWithHooks([
+      {
+        command: `"${process.execPath}" -e "require('fs').writeFileSync('pid', String(process.pid)); setInterval(() => {}, 1000)"`,
+      },
     ]);
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(/timeout|timed out/);
+    const pid = Number(readFileSync(join(dir, "pid"), "utf8"));
+    expect(() => process.kill(pid, 0)).toThrow();
   });
 });
 
