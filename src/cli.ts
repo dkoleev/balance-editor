@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
@@ -88,7 +89,9 @@ if (import.meta.main) {
       host: { type: "string", default: "127.0.0.1" },
       port: { type: "string", default: "8081" },
       ui: { type: "string", default: DEFAULT_UI_DIRECTORY },
+      open: { type: "boolean", default: true },
     },
+    allowNegative: true,
   });
   const directory = resolve(positionals[0] ?? ".");
   try {
@@ -108,5 +111,16 @@ if (import.meta.main) {
   const shownHost = values.host.includes(":")
     ? `[${values.host}]`
     : values.host;
-  console.log(`Balance Editor for ${directory}: http://${shownHost}:${port}/`);
+  const url = `http://${shownHost}:${port}/`;
+  console.log(`Balance Editor for ${directory}:\n  ${url}`);
+  if (values.open) {
+    const [command, ...args] =
+      process.platform === "win32"
+        ? ["cmd", "/c", "start", "", url]
+        : [process.platform === "darwin" ? "open" : "xdg-open", url];
+    // A missing browser opener (headless Linux) must not stop the server.
+    spawn(command, args, { stdio: "ignore", detached: true })
+      .on("error", () => {})
+      .unref();
+  }
 }

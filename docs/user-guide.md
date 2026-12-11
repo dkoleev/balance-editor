@@ -9,7 +9,7 @@ Your project may also embed the editor in the running game (see [Editor inside a
 ### Start
 
 1. Run `npx @dkoleev/balance-editor path/to/data`, or the script your project provides for it.
-2. Open the address it prints, `http://127.0.0.1:8081/` by default.
+2. The editor opens in your browser at `http://127.0.0.1:8081/`. If it does not, open the address the terminal prints.
 3. If the terminal shows `EADDRINUSE`, the editor is already running in another terminal window. Close it, or open the address that is already running.
 
 Keep the terminal open while you work: it is the editor's server.

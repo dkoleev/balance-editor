@@ -1,6 +1,6 @@
 {
   "name": "@dkoleev/balance-editor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Engine-agnostic web editor for JSON balance/config files, with JSON Schema validation and Google Sheets sync.",
   "license": "MIT",
   "repository": {

@@ -8,7 +8,7 @@ Engine-agnostic web editor for JSON balance and config files. It works with Unit
 npx @dkoleev/balance-editor path/to/data --port 8081
 ```
 
-Open `http://127.0.0.1:8081/`. The editor finds `*.json` files in the directory, follows their `$schema` references (or infers a schema from the values), validates edits with Ajv, and saves with atomic writes and revision checks.
+It opens `http://127.0.0.1:8081/` in your browser; pass `--no-open` to skip that, `--port` or `--host` to change the address. The editor finds `*.json` files in the directory, follows their `$schema` references (or infers a schema from the values), validates edits with Ajv, and saves with atomic writes and revision checks.
 
 How to use the editor, including Google Sheets: [docs/user-guide.md](docs/user-guide.md).
 
