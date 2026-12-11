@@ -330,7 +330,11 @@ function scoreVariant(value: Value, variant: FieldSchema): number {
   }
   const expected = variant.type;
   if (expected === typeof value) return 5;
-  if (expected === "integer" && typeof value === "number" && Number.isInteger(value)) {
+  if (
+    expected === "integer" &&
+    typeof value === "number" &&
+    Number.isInteger(value)
+  ) {
     return 6;
   }
   return -1;
@@ -373,9 +377,7 @@ export function resolveUnion(schema: FieldSchema): UnionInfo | undefined {
       variants,
       matchVariant(value: Value): number {
         if (value && typeof value === "object" && !Array.isArray(value)) {
-          const discValue = String(
-            (value as DraftObject)[discriminator] ?? "",
-          );
+          const discValue = String((value as DraftObject)[discriminator] ?? "");
           const idx = variants.findIndex((v) => v.value === discValue);
           if (idx >= 0) return idx;
         }

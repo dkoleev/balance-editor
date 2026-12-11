@@ -32,7 +32,10 @@ export function unescapePointerSegment(segment: string): string {
 
 function parseInstancePath(instancePath: string, root: Value): FieldPath {
   if (!instancePath) return [];
-  const rawSegments = instancePath.slice(1).split("/").map(unescapePointerSegment);
+  const rawSegments = instancePath
+    .slice(1)
+    .split("/")
+    .map(unescapePointerSegment);
   const path: PropertyKey[] = [];
   let cursor: unknown = root;
   for (const segment of rawSegments) {
@@ -106,9 +109,7 @@ function mapAjvErrors(
   }));
 
   const leafIssues = mapped
-    .filter(
-      ({ keyword }) => keyword !== "anyOf" && keyword !== "oneOf",
-    )
+    .filter(({ keyword }) => keyword !== "anyOf" && keyword !== "oneOf")
     .map(({ issue }) => issue);
 
   const filtered = mapped

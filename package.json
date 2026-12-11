@@ -1,9 +1,8 @@
 {
   "name": "@dkoleev/balance-editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Engine-agnostic web editor for JSON balance/config files, with JSON Schema validation and Google Sheets sync.",
   "license": "MIT",
-  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dkoleev/balance-editor.git"
@@ -11,6 +10,10 @@
   "bin": {
     "balance-editor": "dist/cli.js"
   },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -19,18 +22,15 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "default": "./dist/node.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=24"
+    },
+    "./editor.css": "./dist/editor.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node -e \"require('fs').copyFileSync('src/editor.css','dist/editor.css')\" && vite build",
     "start": "node src/cli.ts",
     "typecheck": "tsc",
+    "lint": "oxlint",
+    "format": "oxfmt",
     "test": "vitest run",
     "prepack": "npm run build"
   },
@@ -41,8 +41,13 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "happy-dom": "^21.0.4",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24.2"
   }
 }

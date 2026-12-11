@@ -1,3 +1,4 @@
+import "./editor.css";
 import { button } from "./fields.ts";
 import { BalanceSaveError, mountBalanceForm } from "./form.ts";
 import { connectGoogleSheets, googleSetup, saveGoogleSetup } from "./google.ts";

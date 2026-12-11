@@ -57,7 +57,8 @@ export function normalizeExternalIssues(raw: unknown): BalanceIssue[] {
   if (!raw) return [];
   const items = Array.isArray(raw)
     ? raw
-    : typeof raw === "object" && Array.isArray((raw as { issues?: unknown }).issues)
+    : typeof raw === "object" &&
+        Array.isArray((raw as { issues?: unknown }).issues)
       ? (raw as { issues: unknown[] }).issues
       : [];
   return items.filter(isIssueLike).map((issue) => ({

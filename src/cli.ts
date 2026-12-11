@@ -95,7 +95,7 @@ if (import.meta.main) {
     await readFile(join(values.ui, "index.html"));
   } catch {
     console.error(
-      `No editor UI in ${values.ui}. Build it with npm run build.`,
+      `No editor UI in ${values.ui}. Reinstall @dkoleev/balance-editor or pass --ui <built editor directory>.`,
     );
     process.exit(1);
   }

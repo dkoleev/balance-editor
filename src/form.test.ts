@@ -56,7 +56,9 @@ describe("mountBalanceForm (generic & decoupled)", () => {
     )!;
     applyBtn.click();
 
-    expect(applied).toEqual([{ combat: { baseDamage: 25, critEnabled: true } }]);
+    expect(applied).toEqual([
+      { combat: { baseDamage: 25, critEnabled: true } },
+    ]);
   });
 
   it("namespaces localStorage keys by projectId", () => {
@@ -176,9 +178,9 @@ describe("mountBalanceForm (generic & decoupled)", () => {
     // Add new key
     addInput.value = "shield";
     addBtn.click();
-    expect(
-      document.querySelectorAll(".balance-dict-entry input").length,
-    ).toBe(2);
+    expect(document.querySelectorAll(".balance-dict-entry input").length).toBe(
+      2,
+    );
 
     // Rename "sword" -> "axe"
     const renameInput = document.querySelector<HTMLInputElement>(
@@ -275,7 +277,9 @@ describe("mountBalanceForm (generic & decoupled)", () => {
     )!;
     addItemBtn.click();
     expect(
-      document.querySelectorAll("table.balance-table")[1].querySelectorAll("tbody tr").length,
+      document
+        .querySelectorAll("table.balance-table")[1]
+        .querySelectorAll("tbody tr").length,
     ).toBe(2);
 
     const applyBtn = [...document.querySelectorAll("button")].find(
@@ -527,7 +531,9 @@ describe("mountBalanceForm (generic & decoupled)", () => {
     )!;
     revertBtn.click();
     expect(
-      document.querySelector<HTMLInputElement>('input[type="number"]')?.getAttribute("aria-invalid"),
+      document
+        .querySelector<HTMLInputElement>('input[type="number"]')
+        ?.getAttribute("aria-invalid"),
     ).toBeNull();
     expect(document.querySelector(".balance-issues")?.textContent).toBe("");
   });

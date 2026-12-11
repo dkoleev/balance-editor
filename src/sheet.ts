@@ -1,6 +1,11 @@
 import { fieldLabel, valueAt as get } from "./fields.ts";
 import type { DraftObject, FieldPath, FieldSchema } from "./fields.ts";
-import { inferSchema, resolveSchema, resolveUnion, unwrapNullable } from "./schema.ts";
+import {
+  inferSchema,
+  resolveSchema,
+  resolveUnion,
+  unwrapNullable,
+} from "./schema.ts";
 import { createAjvValidator, type BalanceValidator } from "./validate.ts";
 
 export type Cell = string | number | boolean | null | undefined;
@@ -75,7 +80,11 @@ function isNumeric(field: FieldSchema): boolean {
 
 function isObjectLike(field: FieldSchema): boolean {
   const { inner } = unwrapNullable(field);
-  if (inner.type === "object" || inner.properties || inner.additionalProperties) {
+  if (
+    inner.type === "object" ||
+    inner.properties ||
+    inner.additionalProperties
+  ) {
     return true;
   }
   const branches = inner.oneOf ?? inner.anyOf;
@@ -175,7 +184,10 @@ function isEntityMap(field: FieldSchema): boolean {
       return columns.length > 0 || lists.length > 0;
     });
   }
-  if (entries.length === 0 || !entries.every(([, child]) => isObjectLike(child))) {
+  if (
+    entries.length === 0 ||
+    !entries.every(([, child]) => isObjectLike(child))
+  ) {
     return false;
   }
   if (

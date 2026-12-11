@@ -15,11 +15,7 @@ import type {
 } from "./fields.ts";
 import { jsonLines } from "./json.ts";
 import { inferSchema, resolveSchema } from "./schema.ts";
-import type {
-  BalanceSheetTab,
-  SheetProblem,
-  SheetTab,
-} from "./sheet.ts";
+import type { BalanceSheetTab, SheetProblem, SheetTab } from "./sheet.ts";
 import {
   BalanceSaveError,
   createAjvValidator,
@@ -28,8 +24,6 @@ import {
   type BalanceValidationResult,
   type BalanceValidator,
 } from "./validate.ts";
-
-import "./editor.css";
 
 export {
   BalanceSaveError,
@@ -299,7 +293,9 @@ export function mountBalanceForm<T extends DraftObject = DraftObject>(
       ]
     : [];
 
-  async function exportSheets(sheets: BalanceSheetsAdapter<T>): Promise<string> {
+  async function exportSheets(
+    sheets: BalanceSheetsAdapter<T>,
+  ): Promise<string> {
     const saved = baseline as T;
     const { tabs: sheetTabs, snapshot } = await sheets.read();
     if (snapshot !== undefined) {
@@ -330,7 +326,9 @@ export function mountBalanceForm<T extends DraftObject = DraftObject>(
     return "Exported the saved config to Google Sheets.";
   }
 
-  async function importSheets(sheets: BalanceSheetsAdapter<T>): Promise<string> {
+  async function importSheets(
+    sheets: BalanceSheetsAdapter<T>,
+  ): Promise<string> {
     const { tabs: sheetTabs, snapshot } = await sheets.read();
     if (snapshot === undefined) {
       throw new Error(
@@ -751,7 +749,10 @@ export function mountBalanceForm<T extends DraftObject = DraftObject>(
     // Paths below a table cell only render in Form.
     const key = pathKey(focus);
     const table = [...tables].find((path) => key.startsWith(path + "/"));
-    if (table && !rendered.fields.some(({ path }) => pathStartsWith(path, focus))) {
+    if (
+      table &&
+      !rendered.fields.some(({ path }) => pathStartsWith(path, focus))
+    ) {
       setTable(focus.slice(0, table.split("/").length), false);
       render(focus);
       return;

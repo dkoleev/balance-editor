@@ -262,13 +262,7 @@ describe("buildBalanceSheet", () => {
   it("infers entity maps, array tabs, x-sheet overrides, and Settings from generic schemas", () => {
     expect(
       buildBalanceSheet(baseConfig, options).map((sheet) => sheet.title),
-    ).toEqual([
-      "Items",
-      "Weapon effects",
-      "Relics",
-      "Waves",
-      "Settings",
-    ]);
+    ).toEqual(["Items", "Weapon effects", "Relics", "Waves", "Settings"]);
   });
 
   it("gives entities one row each with null for absent/nullable fields and header notes", () => {
@@ -296,15 +290,7 @@ describe("buildBalanceSheet", () => {
       "status.stacks",
       "status.turns",
     ]);
-    expect(effects.rows).toContainEqual([
-      "axe",
-      2,
-      "shield",
-      null,
-      4,
-      2,
-      3,
-    ]);
+    expect(effects.rows).toContainEqual(["axe", 2, "shield", null, 4, 2, 3]);
     expect(effects.notes[6]).toBe("Defaults to global turn duration.");
 
     const waves = tab("Waves");
@@ -362,11 +348,7 @@ describe("buildBalanceSheet", () => {
       global: { taxRate: 0.1 },
     };
     const sheets = buildBalanceSheet(plainConfig);
-    expect(sheets.map((s) => s.title)).toEqual([
-      "Heroes",
-      "Drops",
-      "Settings",
-    ]);
+    expect(sheets.map((s) => s.title)).toEqual(["Heroes", "Drops", "Settings"]);
     expect(sheets[0].rows).toEqual([
       ["ID", "hp", "speed"],
       ["knight", 30, 4],
@@ -393,7 +375,10 @@ describe("buildBalanceSheet", () => {
               power: { type: "number" },
               effects: {
                 type: "array",
-                items: { type: "object", properties: { val: { type: "number" } } },
+                items: {
+                  type: "object",
+                  properties: { val: { type: "number" } },
+                },
               },
             },
           },
@@ -407,7 +392,10 @@ describe("buildBalanceSheet", () => {
               power: { type: "number" },
               effects: {
                 type: "array",
-                items: { type: "object", properties: { val: { type: "number" } } },
+                items: {
+                  type: "object",
+                  properties: { val: { type: "number" } },
+                },
               },
             },
           },
@@ -519,12 +507,7 @@ describe("mergeBalanceSheet", () => {
     const sheet = exportSheet();
     setCell(sheet, "Settings", healCost, "Value", 10);
     const first = mergeBalanceSheet(baseConfig, sheet, baseConfig, options);
-    const second = mergeBalanceSheet(
-      baseConfig,
-      sheet,
-      first.config!,
-      options,
-    );
+    const second = mergeBalanceSheet(baseConfig, sheet, first.config!, options);
     expect(diffBalance(first.config, second.config)).toEqual([]);
   });
 
@@ -543,7 +526,9 @@ describe("mergeBalanceSheet", () => {
   });
 
   it("reports missing tabs, columns, rows and duplicate or unknown rows", () => {
-    const sheet = exportSheet().filter((candidate) => candidate.title !== "Relics");
+    const sheet = exportSheet().filter(
+      (candidate) => candidate.title !== "Relics",
+    );
     const items = sheet.find((candidate) => candidate.title === "Items")!;
     items.rows = items.rows.filter((row) => row[0] !== "dagger");
     items.rows.push([...items.rows[1]], ["spear", 4, 1]);

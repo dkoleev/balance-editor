@@ -171,7 +171,8 @@ function entitySchemas(
 ): [string, FieldSchema][] | undefined {
   const entities = keys.map((key) => {
     const child = schema.properties?.[key] ?? schema.additionalProperties;
-    const resolved = typeof child === "object" ? unwrapNullable(child).inner : {};
+    const resolved =
+      typeof child === "object" ? unwrapNullable(child).inner : {};
     return [key, resolved] as [string, FieldSchema];
   });
   return entities.length &&
@@ -473,7 +474,11 @@ export function renderBalanceFields(
     }
   }
 
-  function viewToggle(parent: HTMLElement, viewPath: FieldPath, table: boolean) {
+  function viewToggle(
+    parent: HTMLElement,
+    viewPath: FieldPath,
+    table: boolean,
+  ) {
     const toggle = document.createElement("div");
     toggle.className = "balance-actions balance-view";
     toggle.setAttribute("role", "group");
@@ -691,11 +696,13 @@ export function renderBalanceFields(
   ) {
     const body = group(parent, name, arrayPath);
     const items = arraySchema.items ?? {};
-    const singleItem = !Array.isArray(items) ? unwrapNullable(items).inner : undefined;
+    const singleItem = !Array.isArray(items)
+      ? unwrapNullable(items).inner
+      : undefined;
     const tableCapable = Boolean(
       singleItem &&
-        (singleItem.type === "object" || singleItem.properties) &&
-        !resolveUnion(singleItem),
+      (singleItem.type === "object" || singleItem.properties) &&
+      !resolveUnion(singleItem),
     );
     if (tableCapable && singleItem) {
       const table = tables.has(pathKey(arrayPath));
@@ -867,7 +874,11 @@ export function renderBalanceFields(
       return;
     }
 
-    if (inner.type === "object" || inner.properties || isDynamicObjectSchema(inner)) {
+    if (
+      inner.type === "object" ||
+      inner.properties ||
+      isDynamicObjectSchema(inner)
+    ) {
       const body = group(parent, name, fieldPath);
       if (setNullBtn) body.append(setNullBtn);
       const objValue = (value ?? {}) as DraftObject;

@@ -194,9 +194,10 @@ describe("choices", () => {
   it("extracts non-null scalar choices and ignores object-variant anyOf", () => {
     expect(choices({ const: "attack" })).toEqual(["attack"]);
     expect(choices({ enum: ["a", null, "b"] })).toEqual(["a", "b"]);
-    expect(
-      choices({ anyOf: [{ const: "low" }, { const: "high" }] }),
-    ).toEqual(["low", "high"]);
+    expect(choices({ anyOf: [{ const: "low" }, { const: "high" }] })).toEqual([
+      "low",
+      "high",
+    ]);
     expect(
       choices({
         anyOf: [
@@ -215,12 +216,18 @@ describe("resolveUnion", () => {
       oneOf: [
         {
           type: "object",
-          properties: { effectType: { const: "heal" }, amount: { type: "number" } },
+          properties: {
+            effectType: { const: "heal" },
+            amount: { type: "number" },
+          },
           required: ["effectType", "amount"],
         },
         {
           type: "object",
-          properties: { effectType: { const: "shield" }, value: { type: "number" } },
+          properties: {
+            effectType: { const: "shield" },
+            value: { type: "number" },
+          },
           required: ["effectType", "value"],
         },
       ],
@@ -279,7 +286,10 @@ describe("resolveUnion", () => {
       ],
     });
     expect(union?.discriminator).toBeUndefined();
-    expect(union?.variants.map((v) => v.label)).toEqual(["Scalar", "Variant 2"]);
+    expect(union?.variants.map((v) => v.label)).toEqual([
+      "Scalar",
+      "Variant 2",
+    ]);
     expect(union?.matchVariant({ min: 1, max: 3 })).toBe(1);
   });
 
@@ -311,6 +321,8 @@ describe("initialValue", () => {
     ).toEqual({ type: "burn", stacks: 1 });
     expect(initialValue({ type: "number", exclusiveMinimum: 0 })).toBe(1);
     expect(initialValue({ type: "boolean" })).toBe(false);
-    expect(initialValue({ type: "array", items: { type: "string" } })).toEqual([]);
+    expect(initialValue({ type: "array", items: { type: "string" } })).toEqual(
+      [],
+    );
   });
 });

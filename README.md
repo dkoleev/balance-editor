@@ -21,7 +21,10 @@ Optional manifest in the data directory:
   "schemas": { "enemies.json": "../schemas/enemies.schema.json" },
   "labels": { "maxHp": "Max HP" },
   "validateCommand": "node scripts/validate-balance.js",
-  "postSave": [{ "command": "echo saved" }, { "webhook": "http://127.0.0.1:9000/reload" }]
+  "postSave": [
+    { "command": "echo saved" },
+    { "webhook": "http://127.0.0.1:9000/reload" }
+  ]
 }
 ```
 
@@ -30,8 +33,12 @@ Optional manifest in the data directory:
 ## JavaScript API
 
 ```ts
+import "@dkoleev/balance-editor/editor.css"; // styles for mountBalanceForm
 import { mountBalanceForm } from "@dkoleev/balance-editor"; // browser, in-game overlay
-import { createBalanceRequestHandler, startBalanceEditor } from "@dkoleev/balance-editor/node";
+import {
+  createBalanceRequestHandler,
+  startBalanceEditor,
+} from "@dkoleev/balance-editor/node";
 ```
 
 ## Google Sheets

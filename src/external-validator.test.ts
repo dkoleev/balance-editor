@@ -154,11 +154,17 @@ describe("runExternalValidator", () => {
     const command = `"${process.execPath}" "${script}"`;
 
     expect(
-      await runExternalValidator({ type: "command", command, cwd: dir }, { ok: true }),
+      await runExternalValidator(
+        { type: "command", command, cwd: dir },
+        { ok: true },
+      ),
     ).toEqual([]);
 
     expect(
-      await runExternalValidator({ type: "command", command, cwd: dir }, { ok: false }),
+      await runExternalValidator(
+        { type: "command", command, cwd: dir },
+        { ok: false },
+      ),
     ).toEqual([
       { path: ["enemies", "rosterOrder", 0], message: "Pointer issue" },
       { path: ["run", "reelCount"], message: "Dot issue" },

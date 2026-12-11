@@ -262,8 +262,14 @@ describe("project-scoped Google storage", () => {
       "balance-editor:project-a:spreadsheet",
     );
 
-    saveGoogleSetup({ clientId: "1-a.apps.googleusercontent.com", apiKey: "k1" }, "project-a");
-    saveGoogleSetup({ clientId: "2-b.apps.googleusercontent.com", apiKey: "k2" }, "project-b");
+    saveGoogleSetup(
+      { clientId: "1-a.apps.googleusercontent.com", apiKey: "k1" },
+      "project-a",
+    );
+    saveGoogleSetup(
+      { clientId: "2-b.apps.googleusercontent.com", apiKey: "k2" },
+      "project-b",
+    );
 
     expect(googleSetup("project-a")?.apiKey).toBe("k1");
     expect(googleSetup("project-b")?.apiKey).toBe("k2");

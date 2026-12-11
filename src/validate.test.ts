@@ -139,9 +139,9 @@ describe("createAjvValidator", () => {
     expect(invalid.success).toBe(false);
     if (invalid.success) return;
 
-    expect(invalid.issues.some((i) => i.path.join(".") === "intent.damage")).toBe(
-      true,
-    );
+    expect(
+      invalid.issues.some((i) => i.path.join(".") === "intent.damage"),
+    ).toBe(true);
     expect(invalid.issues.some((i) => i.path.join(".") === "intent")).toBe(
       false,
     );
@@ -170,7 +170,10 @@ describe("createDomainAjvValidator", () => {
       validate({ run: { reelCount: 3 }, shop: { rerollCost: 5 } }).success,
     ).toBe(true);
 
-    const invalid = validate({ run: { reelCount: 0 }, shop: { rerollCost: -1 } });
+    const invalid = validate({
+      run: { reelCount: 0 },
+      shop: { rerollCost: -1 },
+    });
     expect(invalid.success).toBe(false);
     if (invalid.success) return;
 
